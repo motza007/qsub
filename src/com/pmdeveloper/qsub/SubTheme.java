@@ -10,9 +10,10 @@ import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * Figma Glassmorphism (node-id=1-1083) Design Tokens for QSub:
- * Translucent frosted Liquid Glass panels (spheres & aurora glow softly through cards),
- * glossy 3D floating popup pills with wide colored depth shadows, and strictly zero hard borders.
+ * Figma Glassmorphism 2.5D Design Tokens for QSub:
+ * Translucent frosted Liquid Glass panels + sleek 2.5D tactile buttons
+ * (subtle underside bevel lip, satin gradient face, whisper-thin top-edge sheen,
+ * soft contact shadow — zero puffy candy-gloss glare or hard borders).
  */
 public final class SubTheme {
     private static final String PREFS = "qsub_theme_prefs";
@@ -70,33 +71,58 @@ public final class SubTheme {
         return new LayerDrawable(new Drawable[]{ base, sheen });
     }
 
-    /** Truly translucent frosted Liquid Glass card so 3D spheres & aurora orbs glow softly through. */
+    /** Sleek 2.5D slab button: subtle underside bevel lip + smooth satin top face + whisper top sheen. */
+    private static Drawable slabButton25D(
+            Context ctx, int radiusDp, GradientDrawable.Orientation orient,
+            int[] faceColors, int bevelColor, int sheenTopColor) {
+        float r = dp(ctx, radiusDp);
+        int lip = Math.max(2, dp(ctx, 2));
+
+        GradientDrawable bevel = new GradientDrawable();
+        bevel.setColor(bevelColor);
+        bevel.setCornerRadius(r);
+
+        GradientDrawable face = new GradientDrawable(orient, faceColors);
+        face.setCornerRadius(r);
+
+        GradientDrawable topEdge = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{ sheenTopColor, Color.TRANSPARENT, Color.TRANSPARENT });
+        topEdge.setCornerRadius(r);
+
+        LayerDrawable ld = new LayerDrawable(new Drawable[]{ bevel, face, topEdge });
+        ld.setLayerInset(1, 0, 0, 0, lip);
+        ld.setLayerInset(2, 0, 0, 0, lip);
+        return ld;
+    }
+
+    /** Translucent frosted Liquid Glass card with whisper top-edge sheen. */
     public static Drawable glassSurface(Context ctx, int radiusDp, boolean light) {
         int r = Math.max(radiusDp, 24);
         int[] fills = light
-                ? new int[]{ Color.parseColor("#ACFFFFFF"), Color.parseColor("#7EF8F1FF"), Color.parseColor("#68F0E4FF") }
-                : new int[]{ Color.parseColor("#AC282040"), Color.parseColor("#881C1630"), Color.parseColor("#76141024") };
-        int sheenTop = light ? Color.parseColor("#96FFFFFF") : Color.parseColor("#42FFFFFF");
-        int sheenMid = light ? Color.parseColor("#20FFFFFF") : Color.parseColor("#12FFFFFF");
+                ? new int[]{ Color.parseColor("#A8FFFFFF"), Color.parseColor("#7EF8F1FF"), Color.parseColor("#6AF0E4FF") }
+                : new int[]{ Color.parseColor("#A8261E3C"), Color.parseColor("#881C1630"), Color.parseColor("#74141024") };
+        int sheenTop = light ? Color.parseColor("#48FFFFFF") : Color.parseColor("#28FFFFFF");
+        int sheenMid = light ? Color.parseColor("#0AFFFFFF") : Color.parseColor("#08FFFFFF");
         return smoothLayered(ctx, r, GradientDrawable.Orientation.TOP_BOTTOM, fills, sheenTop, sheenMid);
     }
 
     public static void applyGlassDepth(View v, int radiusDp, boolean light, int elevationDp) {
         v.setBackground(glassSurface(v.getContext(), radiusDp, light));
-        v.setElevation(dp(v.getContext(), Math.max(10, elevationDp)));
+        v.setElevation(dp(v.getContext(), Math.max(8, elevationDp)));
         if (Build.VERSION.SDK_INT >= 28) {
-            int sc = light ? Color.parseColor("#58A68EE0") : Color.parseColor("#9600000E");
+            int sc = light ? Color.parseColor("#4CA68EE0") : Color.parseColor("#8800000E");
             v.setOutlineAmbientShadowColor(sc);
             v.setOutlineSpotShadowColor(sc);
         }
     }
 
     public static void applyButtonDepth(View v, boolean primary, boolean light) {
-        v.setElevation(dp(v.getContext(), primary ? 14 : 9));
+        v.setElevation(dp(v.getContext(), primary ? 8 : 5));
         if (Build.VERSION.SDK_INT >= 28) {
             int sc = primary
-                    ? Color.parseColor("#88FF5E7E")
-                    : (light ? Color.parseColor("#5CA48EE0") : Color.parseColor("#7A000010"));
+                    ? Color.parseColor("#587C3AED")
+                    : (light ? Color.parseColor("#3CA48EE0") : Color.parseColor("#66000010"));
             v.setOutlineAmbientShadowColor(sc);
             v.setOutlineSpotShadowColor(sc);
         }
@@ -106,9 +132,9 @@ public final class SubTheme {
         v.setOnTouchListener((view, ev) -> {
             int act = ev.getActionMasked();
             if (act == MotionEvent.ACTION_DOWN) {
-                view.animate().scaleX(0.965f).scaleY(0.965f).setDuration(90).start();
+                view.animate().translationY(dp(view.getContext(), 1)).scaleX(0.985f).scaleY(0.985f).setDuration(80).start();
             } else if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-                view.animate().scaleX(1f).scaleY(1f).setDuration(165).start();
+                view.animate().translationY(0f).scaleX(1f).scaleY(1f).setDuration(140).start();
             }
             return false;
         });
@@ -118,8 +144,8 @@ public final class SubTheme {
         int[] fills = light
                 ? new int[]{ Color.parseColor("#F5FFFFFF"), Color.parseColor("#EDF6EEFF"), Color.parseColor("#E6EDE3FD") }
                 : new int[]{ Color.parseColor("#F4241E3A"), Color.parseColor("#EE1A152C"), Color.parseColor("#E8130F22") };
-        int sheenTop = light ? Color.parseColor("#88FFFFFF") : Color.parseColor("#32FFFFFF");
-        int sheenMid = light ? Color.parseColor("#24FFFFFF") : Color.parseColor("#10FFFFFF");
+        int sheenTop = light ? Color.parseColor("#48FFFFFF") : Color.parseColor("#24FFFFFF");
+        int sheenMid = light ? Color.parseColor("#0AFFFFFF") : Color.parseColor("#08FFFFFF");
         return smoothLayered(ctx, Math.max(radiusDp, 26), GradientDrawable.Orientation.TOP_BOTTOM, fills, sheenTop, sheenMid);
     }
 
@@ -133,29 +159,30 @@ public final class SubTheme {
         return gd;
     }
 
-    /** Plump glossy 3D floating CTA pill (#FF7491 -> #C246C8 -> #6F35E8) with top specular sheen. */
+    /** Sleek 2.5D satin CTA button (#FF6B8B -> #9B4DFF -> #7C3AED) with subtle 2dp underside bevel. */
     public static Drawable luminousPill(Context ctx, int radiusDp) {
-        int[] fills = new int[]{ Color.parseColor("#FF7491"), Color.parseColor("#C246C8"), Color.parseColor("#6F35E8") };
-        return smoothLayered(ctx, Math.max(radiusDp, 22), GradientDrawable.Orientation.TOP_BOTTOM,
-                fills, Color.parseColor("#78FFFFFF"), Color.parseColor("#22FFFFFF"));
+        int[] fills = new int[]{ Color.parseColor("#FF6B8B"), Color.parseColor("#9B4DFF"), Color.parseColor("#7C3AED") };
+        return slabButton25D(ctx, Math.max(radiusDp, 20), GradientDrawable.Orientation.TL_BR,
+                fills, Color.parseColor("#5420AA"), Color.parseColor("#2CFFFFFF"));
     }
 
     public static Drawable solidPill(Context ctx, int radiusDp, int fillColor) {
-        int[] fills = new int[]{ fillColor, fillColor, Color.argb(245,
-                Math.max(0, Color.red(fillColor) - 24),
-                Math.max(0, Color.green(fillColor) - 24),
-                Math.max(0, Color.blue(fillColor) - 18)) };
-        return smoothLayered(ctx, Math.max(radiusDp, 22), GradientDrawable.Orientation.TOP_BOTTOM,
-                fills, Color.parseColor("#54FFFFFF"), Color.parseColor("#16FFFFFF"));
+        int bevel = Color.argb(255,
+                Math.max(0, Color.red(fillColor) - 36),
+                Math.max(0, Color.green(fillColor) - 36),
+                Math.max(0, Color.blue(fillColor) - 28));
+        return slabButton25D(ctx, Math.max(radiusDp, 20), GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{ fillColor, fillColor }, bevel, Color.parseColor("#28FFFFFF"));
     }
 
-    /** Borderless plump frosted white-lavender 3D popup button. */
+    /** Sleek 2.5D frosted white-lavender secondary button with 2dp underside thickness. */
     public static Drawable mutedPill(Context ctx, int radiusDp, boolean light) {
         int[] fills = light
-                ? new int[]{ Color.parseColor("#EBFFFFFF"), Color.parseColor("#D4F2EBFF"), Color.parseColor("#C4E5DAFC") }
-                : new int[]{ Color.parseColor("#D6352B56"), Color.parseColor("#C8261E42"), Color.parseColor("#BE1C1634") };
-        int sheenTop = light ? Color.parseColor("#88FFFFFF") : Color.parseColor("#34FFFFFF");
-        int sheenMid = light ? Color.parseColor("#22FFFFFF") : Color.parseColor("#12FFFFFF");
-        return smoothLayered(ctx, Math.max(radiusDp, 22), GradientDrawable.Orientation.TOP_BOTTOM, fills, sheenTop, sheenMid);
+                ? new int[]{ Color.parseColor("#E6FFFFFF"), Color.parseColor("#D6F4EEFF") }
+                : new int[]{ Color.parseColor("#D030284D"), Color.parseColor("#C2221B3B") };
+        int bevel = light ? Color.parseColor("#C9BBE8") : Color.parseColor("#141024");
+        int sheen = light ? Color.parseColor("#38FFFFFF") : Color.parseColor("#20FFFFFF");
+        return slabButton25D(ctx, Math.max(radiusDp, 20), GradientDrawable.Orientation.TOP_BOTTOM,
+                fills, bevel, sheen);
     }
 }
