@@ -18,7 +18,7 @@ import com.pmdeveloper.qsub.SubtitleModels.SubtitlePosition;
 import com.pmdeveloper.qsub.SubtitleModels.SubtitleStyle;
 
 /**
- * Sunset Coral-Violet 3D Aurora backdrop & real-time styled subtitle overlay view for video preview.
+ * Figma Glassmorphism 3D Sphere & Aurora Backdrop + real-time styled subtitle overlay view.
  */
 public final class SubCanvasViews {
     private SubCanvasViews() {}
@@ -31,6 +31,7 @@ public final class SubCanvasViews {
         private Shader[] orbShaders;
         private float[] orbCx, orbCy, orbR;
         private Shader[] sphereShaders;
+        private Shader[] haloShaders;
         private float[] spCx, spCy, spR;
 
         public Aurora3DBackdropView(Context ctx, boolean light) {
@@ -44,24 +45,24 @@ public final class SubCanvasViews {
             lastH = h;
             bgShader = lightMode
                     ? new LinearGradient(0f, 0f, w, h,
-                            new int[]{ Color.parseColor("#FFF0F3"), Color.parseColor("#F4EEFF"), Color.parseColor("#FCEBFF") },
-                            new float[]{ 0f, 0.52f, 1f }, Shader.TileMode.CLAMP)
+                            new int[]{ Color.parseColor("#E3FAFD"), Color.parseColor("#EFE8FF"), Color.parseColor("#FFEBF2") },
+                            new float[]{ 0f, 0.48f, 1f }, Shader.TileMode.CLAMP)
                     : null;
-            orbCx = new float[]{ w * 0.14f, w * 0.88f, w * 0.22f, w * 0.80f };
-            orbCy = new float[]{ h * 0.14f, h * 0.32f, h * 0.72f, h * 0.86f };
-            orbR  = new float[]{ w * 0.82f, w * 0.76f, w * 0.74f, w * 0.80f };
+            orbCx = new float[]{ w * 0.16f, w * 0.86f, w * 0.24f, w * 0.78f };
+            orbCy = new float[]{ h * 0.14f, h * 0.34f, h * 0.68f, h * 0.86f };
+            orbR  = new float[]{ w * 0.84f, w * 0.78f, w * 0.76f, w * 0.82f };
             int[] cols = lightMode
                     ? new int[]{
-                            Color.argb(120, 255, 94, 126),   // Sunset Coral-Rose
-                            Color.argb(115, 124, 58, 237),   // Electric Violet
-                            Color.argb(105, 255, 158, 109),  // Warm Peach-Gold
-                            Color.argb(110, 199, 184, 255)   // Soft Lavender
+                            Color.argb(145, 130, 232, 245),  // Ice Aqua glow
+                            Color.argb(140, 255, 94, 126),   // Sunset Coral-Rose
+                            Color.argb(135, 139, 92, 246),   // Electric Violet
+                            Color.argb(125, 255, 166, 118)   // Warm Peach-Gold
                     }
                     : new int[]{
-                            Color.argb(130, 124, 58, 237),
-                            Color.argb(110, 255, 94, 126),
-                            Color.argb(90, 91, 33, 182),
-                            Color.argb(80, 245, 158, 11)
+                            Color.argb(145, 124, 58, 237),
+                            Color.argb(120, 255, 94, 126),
+                            Color.argb(105, 14, 165, 233),
+                            Color.argb(90, 245, 158, 11)
                     };
             orbShaders = new Shader[4];
             for (int i = 0; i < 4; i++) {
@@ -70,19 +71,34 @@ public final class SubCanvasViews {
                         new float[]{ 0f, 1f }, Shader.TileMode.CLAMP);
             }
 
-            spCx = new float[]{ w * 0.86f, w * 0.11f, w * 0.74f };
-            spCy = new float[]{ h * 0.20f, h * 0.54f, h * 0.78f };
-            spR  = new float[]{ w * 0.16f, w * 0.13f, w * 0.19f };
-            sphereShaders = new Shader[3];
-            for (int i = 0; i < 3; i++) {
+            // 4 luminous 3D frosted glass spheres positioned behind cards so frosted translucency pops
+            spCx = new float[]{ w * 0.82f, w * 0.16f, w * 0.74f, w * 0.24f };
+            spCy = new float[]{ h * 0.22f, h * 0.42f, h * 0.68f, h * 0.85f };
+            spR  = new float[]{ w * 0.21f, w * 0.16f, w * 0.22f, w * 0.15f };
+            sphereShaders = new Shader[4];
+            haloShaders = new Shader[4];
+            int[] tintRgb = new int[]{
+                    Color.rgb(255, 108, 142),
+                    Color.rgb(124, 224, 244),
+                    Color.rgb(142, 108, 248),
+                    Color.rgb(255, 168, 120)
+            };
+            for (int i = 0; i < 4; i++) {
                 float r = spR[i];
-                int hi = lightMode ? Color.argb(95, 255, 255, 255) : Color.argb(54, 255, 204, 220);
-                int mid = lightMode ? Color.argb(30, 255, 94, 126) : Color.argb(24, 124, 58, 237);
-                int rim = lightMode ? Color.argb(8, 255, 255, 255) : Color.argb(6, 255, 94, 126);
+                int c = tintRgb[i];
+                haloShaders[i] = new RadialGradient(spCx[i], spCy[i], r * 1.45f,
+                        new int[]{ Color.argb(lightMode ? 65 : 55, Color.red(c), Color.green(c), Color.blue(c)),
+                                Color.argb(0, Color.red(c), Color.green(c), Color.blue(c)) },
+                        new float[]{ 0f, 1f }, Shader.TileMode.CLAMP);
+
+                int hi = lightMode ? Color.argb(185, 255, 255, 255) : Color.argb(110, 235, 232, 255);
+                int mid = lightMode ? Color.argb(95, Color.red(c), Color.green(c), Color.blue(c))
+                        : Color.argb(80, Color.red(c), Color.green(c), Color.blue(c));
+                int rim = lightMode ? Color.argb(28, 255, 255, 255) : Color.argb(22, 196, 181, 253);
                 sphereShaders[i] = new RadialGradient(
-                        spCx[i] - r * 0.34f, spCy[i] - r * 0.34f, r * 1.15f,
+                        spCx[i] - r * 0.36f, spCy[i] - r * 0.36f, r * 1.25f,
                         new int[]{ hi, mid, rim },
-                        new float[]{ 0f, 0.58f, 1f }, Shader.TileMode.CLAMP);
+                        new float[]{ 0f, 0.56f, 1f }, Shader.TileMode.CLAMP);
             }
         }
 
@@ -98,13 +114,19 @@ public final class SubCanvasViews {
                 canvas.drawColor(SubTheme.bg(lightMode));
             }
             if (orbShaders != null) {
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < orbShaders.length; i++) {
                     paint.setShader(orbShaders[i]);
                     canvas.drawCircle(orbCx[i], orbCy[i], orbR[i], paint);
                 }
             }
+            if (haloShaders != null) {
+                for (int i = 0; i < haloShaders.length; i++) {
+                    paint.setShader(haloShaders[i]);
+                    canvas.drawCircle(spCx[i], spCy[i], spR[i] * 1.45f, paint);
+                }
+            }
             if (sphereShaders != null) {
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < sphereShaders.length; i++) {
                     paint.setShader(sphereShaders[i]);
                     canvas.drawCircle(spCx[i], spCy[i], spR[i], paint);
                 }
@@ -185,7 +207,7 @@ public final class SubCanvasViews {
                 pillPaint.setColor(Color.TRANSPARENT);
                 tp.setColor(0xFFF8F7FC);
                 tp.setShadowLayer(4f * density, 0f, 1.5f * density, 0xE6000000);
-            } else { // TIKTOK_POP
+            } else {
                 pillPaint.setColor(0xEEFFFFFF);
                 tp.setColor(0xFF161124);
             }

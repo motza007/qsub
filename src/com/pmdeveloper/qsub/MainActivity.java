@@ -172,6 +172,8 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
 
         mainColumn = new LinearLayout(this);
         mainColumn.setOrientation(LinearLayout.VERTICAL);
+        mainColumn.setClipChildren(false);
+        mainColumn.setClipToPadding(false);
         final int basePadH = dp(14);
         mainColumn.setPadding(basePadH, dp(36), basePadH, dp(16));
         mainColumn.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -280,6 +282,8 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
     private View buildHeroVideoCard(boolean light) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
+        card.setClipChildren(false);
+        card.setClipToPadding(false);
         card.setPadding(dp(12), dp(12), dp(12), dp(12));
         SubTheme.applyGlassDepth(card, 24, light, 12);
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
@@ -390,6 +394,8 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         // Two primary 3D borderless floating buttons
         LinearLayout ctaRow = new LinearLayout(this);
         ctaRow.setOrientation(LinearLayout.HORIZONTAL);
+        ctaRow.setClipChildren(false);
+        ctaRow.setClipToPadding(false);
         LinearLayout.LayoutParams ctaLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ctaLp.topMargin = dp(10);
@@ -442,6 +448,8 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
     private View buildSegmentedTabs(boolean light) {
         tabStrip = new LinearLayout(this);
         tabStrip.setOrientation(LinearLayout.HORIZONTAL);
+        tabStrip.setClipChildren(false);
+        tabStrip.setClipToPadding(false);
         tabStrip.setPadding(dp(4), dp(4), dp(4), dp(4));
         SubTheme.applyGlassDepth(tabStrip, 22, light, 8);
 
@@ -503,8 +511,12 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
         tabContentHolder.removeAllViews();
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
+        sv.setClipChildren(false);
+        sv.setClipToPadding(false);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
+        body.setClipChildren(false);
+        body.setClipToPadding(false);
         body.setPadding(0, dp(2), 0, dp(12));
         sv.addView(body, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -539,6 +551,8 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
 
         cuesListContainer = new LinearLayout(this);
         cuesListContainer.setOrientation(LinearLayout.VERTICAL);
+        cuesListContainer.setClipChildren(false);
+        cuesListContainer.setClipToPadding(false);
         body.addView(cuesListContainer);
 
         if (currentProject.cues.isEmpty()) {
@@ -563,10 +577,10 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(12), dp(10), dp(10), dp(10));
             if (activeCue) {
-                row.setBackground(SubTheme.solidPill(this, 20, Color.argb(light ? 235 : 225, 255, 94, 126)));
+                row.setBackground(SubTheme.luminousPill(this, 22));
                 SubTheme.applyButtonDepth(row, true, light);
             } else {
-                SubTheme.applyGlassDepth(row, 20, light, 7);
+                SubTheme.applyGlassDepth(row, 22, light, 8);
             }
             SubTheme.attachPressScale(row);
             row.setOnClickListener(v -> seekToCue(cue));
@@ -794,6 +808,8 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
             String t2, int ic2, Runnable r2) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
         LinearLayout b1 = createPopupPillButton(t1, ic1, false, light);
         b1.setOnClickListener(v -> r1.run());
         LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(0, dp(50), 1f);
@@ -1220,6 +1236,8 @@ public class MainActivity extends Activity implements ProEntitlementManager.List
     private LinearLayout makeTimeAdjustRow(TextView label, boolean light, Runnable minus, Runnable plus) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
         row.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
